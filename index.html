@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Генератор брендов</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    display: flex;
+    justify-content: center;
+    padding: 30px;
+    color: white;
+}
+
+.app {
+    width: 380px;
+}
+
+.card {
+    padding: 20px;
+    border-radius: 20px;
+    backdrop-filter: blur(20px);
+    background: rgba(255,255,255,0.1);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    margin-bottom: 20px;
+}
+
+h1, h2 {
+    text-align: center;
+}
+
+select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 15px;
+}
+
+#generatorContainer, #favoritesContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.brand-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+}
+
+.actions {
+    display: flex;
+    gap: 5px;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 5px 8px;
+    cursor: pointer;
+}
+
+.copy-btn { background: white; }
+.fav-btn { background: pink; }
+
+#generateBtn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="card">
+<h1>🚀 Генератор</h1>
+
+<select id="category">
+<option value="tech">Tech</option>
+<option value="fashion">Fashion</option>
+<option value="crypto">Crypto</option>
+</select>
+
+<div id="generatorContainer"></div>
+
+<button id="generateBtn" onclick="generateMultiple()">Сгенерировать</button>
+</div>
+
+<div class="card">
+<h2>❤️ Избранное</h2>
+<div id="favoritesContainer"></div>
+</div>
+
+</div>
+
+<script>
+
+// 📦 загружаем из памяти
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+const data = {
+tech: {
+prefixes: ["Neo","Tech","Cyber","Quantum","Meta","Data","Cloud"],
+middles: ["flex","sync","logic","nova","byte","link"],
+suffixes: ["Lab","Core","Bit","Net","AI","Drive"]
+},
+fashion: {
+prefixes: ["Luxe","Velvet","Urban","Chic"],
+middles: ["style","fit","mode"],
+suffixes: ["Wear","Line","Studio"]
+},
+crypto: {
+prefixes: ["Block","Crypto","Chain"],
+middles: ["vault","node","hash"],
+suffixes: ["Coin","Swap","DEX"]
+}
+};
+
+function saveFavorites() {
+localStorage.setItem("favorites", JSON.stringify(favorites));
+}
+
+function getRandom(arr) {
+return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function generateBrand() {
+const category = document.getElementById("category").value;
+const set = data[category];
+
+let name = getRandom(set.prefixes)
++ (Math.random() < 0.7 ? getRandom(set.middles) : "")
++ getRandom(set.suffixes);
+
+if (Math.random() < 0.4) name += Math.floor(Math.random() * 9999);
+
+return name;
+}
+
+function copyToClipboard(text, btn) {
+navigator.clipboard.writeText(text).then(() => {
+btn.innerText = "✔";
+setTimeout(() => btn.innerText = "📋", 800);
+});
+}
+
+function addToFavorites(name) {
+if (favorites.includes(name)) return;
+
+favorites.push(name);
+saveFavorites(); // 💾 сохраняем
+renderFavorites();
+}
+
+function removeFromFavorites(name) {
+favorites = favorites.filter(f => f !== name);
+saveFavorites();
+renderFavorites();
+}
+
+function renderFavorites() {
+const container = document.getElementById("favoritesContainer");
+container.innerHTML = "";
+
+favorites.forEach(name => {
+const item = document.createElement("div");
+item.className = "brand-item";
+
+const text = document.createElement("div");
+text.innerText = name;
+
+const actions = document.createElement("div");
+actions.className = "actions";
+
+const copy = document.createElement("button");
+copy.innerText = "📋";
+copy.onclick = () => copyToClipboard(name, copy);
+
+const remove = document.createElement("button");
+remove.innerText = "❌";
+remove.onclick = () => removeFromFavorites(name);
+
+actions.appendChild(copy);
+actions.appendChild(remove);
+
+item.appendChild(text);
+item.appendChild(actions);
+container.appendChild(item);
+});
+}
+
+function generateMultiple() {
+const container = document.getElementById("generatorContainer");
+container.innerHTML = "";
+
+const items = [];
+
+for (let i = 0; i < 10; i++) {
+const item = document.createElement("div");
+item.className = "brand-item";
+
+const name = document.createElement("div");
+name.innerText = "...";
+
+const actions = document.createElement("div");
+actions.className = "actions";
+
+const copy = document.createElement("button");
+copy.innerText = "📋";
+copy.disabled = true;
+
+const fav = document.createElement("button");
+fav.innerText = "❤️";
+fav.disabled = true;
+
+copy.onclick = () => copyToClipboard(name.innerText, copy);
+fav.onclick = () => addToFavorites(name.innerText);
+
+actions.appendChild(copy);
+actions.appendChild(fav);
+
+item.appendChild(name);
+item.appendChild(actions);
+container.appendChild(item);
+
+items.push({name, copy, fav});
+}
+
+const interval = setInterval(() => {
+items.forEach(i => i.name.innerText = generateBrand());
+}, 100);
+
+setTimeout(() => {
+clearInterval(interval);
+items.forEach(i => {
+i.name.innerText = generateBrand();
+i.copy.disabled = false;
+i.fav.disabled = false;
+});
+}, 1000);
+}
+
+// 🚀 при загрузке страницы
+renderFavorites();
+
+</script>
+
+</body>
+</html>
