@@ -2,81 +2,138 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Генератор брендов</title>
+<title>Генератор для маркетплейсов</title>
 
 <style>
 body {
     margin: 0;
-    font-family: 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(circle at top, #6366f1, #0f172a);
     display: flex;
     justify-content: center;
-    padding: 30px;
+    padding: 40px;
     color: white;
 }
 
 .app {
-    width: 380px;
+    width: 400px;
 }
 
+/* карточки */
 .card {
-    padding: 20px;
-    border-radius: 20px;
-    backdrop-filter: blur(20px);
-    background: rgba(255,255,255,0.1);
-    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    padding: 22px;
+    border-radius: 24px;
+    backdrop-filter: blur(25px);
+    background: rgba(255,255,255,0.08);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
     margin-bottom: 20px;
+    transition: 0.3s;
 }
 
-h1, h2 {
-    text-align: center;
+.card:hover {
+    transform: translateY(-3px);
 }
 
+/* заголовки */
+h1 {
+    margin: 0 0 15px;
+    font-size: 24px;
+}
+
+h2 {
+    margin: 0 0 10px;
+}
+
+/* статистика */
+.stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+/* select */
 select {
     width: 100%;
     padding: 10px;
-    border-radius: 10px;
+    border-radius: 12px;
     border: none;
-    margin-bottom: 15px;
+    margin-bottom: 12px;
+    background: rgba(255,255,255,0.1);
+    color: white;
 }
 
-#generatorContainer, #favoritesContainer {
+/* контейнеры */
+#generatorContainer,
+#favoritesContainer {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
+/* элементы */
 .brand-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px;
-    border-radius: 12px;
-    background: rgba(255,255,255,0.15);
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.12);
+    transition: all 0.25s ease;
+    animation: fadeIn 0.3s ease;
 }
 
+.brand-item:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.02);
+}
+
+/* кнопки */
 .actions {
     display: flex;
-    gap: 5px;
+    gap: 6px;
 }
 
 button {
     border: none;
-    border-radius: 8px;
-    padding: 5px 8px;
+    border-radius: 10px;
+    padding: 6px 10px;
     cursor: pointer;
+    transition: 0.2s;
 }
 
-.copy-btn { background: white; }
-.fav-btn { background: pink; }
+button:hover {
+    transform: scale(1.1);
+}
 
+/* главная кнопка */
 #generateBtn {
     width: 100%;
-    padding: 12px;
+    padding: 14px;
     margin-top: 10px;
-    border-radius: 12px;
-    cursor: pointer;
+    border-radius: 14px;
+    font-size: 15px;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
 }
+
+#generateBtn:hover {
+    box-shadow: 0 10px 25px rgba(34,197,94,0.5);
+}
+
+/* анимация */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 </style>
 </head>
 
@@ -85,17 +142,24 @@ button {
 <div class="app">
 
 <div class="card">
-<h1>🚀 Генератор</h1>
+
+<h1>🛒 Генератор</h1>
+
+<div class="stats">
+<div>Генерации: <span id="genCount">0</span></div>
+<div>Избранное: <span id="favCount">0</span></div>
+</div>
 
 <select id="category">
-<option value="tech">Tech</option>
-<option value="fashion">Fashion</option>
-<option value="crypto">Crypto</option>
+<option value="wb">Wildberries бренд</option>
+<option value="ozon">Ozon бренд</option>
+<option value="product">Название товара</option>
 </select>
 
 <div id="generatorContainer"></div>
 
 <button id="generateBtn" onclick="generateMultiple()">Сгенерировать</button>
+
 </div>
 
 <div class="card">
@@ -107,46 +171,19 @@ button {
 
 <script>
 
-// 📦 загружаем из памяти
+let genCount = parseInt(localStorage.getItem("genCount")) || 0;
+let favCount = parseInt(localStorage.getItem("favCount")) || 0;
 let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 
-const data = {
-tech: {
-prefixes: ["Neo","Tech","Cyber","Quantum","Meta","Data","Cloud"],
-middles: ["flex","sync","logic","nova","byte","link"],
-suffixes: ["Lab","Core","Bit","Net","AI","Drive"]
-},
-fashion: {
-prefixes: ["Luxe","Velvet","Urban","Chic"],
-middles: ["style","fit","mode"],
-suffixes: ["Wear","Line","Studio"]
-},
-crypto: {
-prefixes: ["Block","Crypto","Chain"],
-middles: ["vault","node","hash"],
-suffixes: ["Coin","Swap","DEX"]
+function updateStats() {
+document.getElementById("genCount").innerText = genCount;
+document.getElementById("favCount").innerText = favCount;
+localStorage.setItem("genCount", genCount);
+localStorage.setItem("favCount", favCount);
 }
-};
 
 function saveFavorites() {
 localStorage.setItem("favorites", JSON.stringify(favorites));
-}
-
-function getRandom(arr) {
-return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function generateBrand() {
-const category = document.getElementById("category").value;
-const set = data[category];
-
-let name = getRandom(set.prefixes)
-+ (Math.random() < 0.7 ? getRandom(set.middles) : "")
-+ getRandom(set.suffixes);
-
-if (Math.random() < 0.4) name += Math.floor(Math.random() * 9999);
-
-return name;
 }
 
 function copyToClipboard(text, btn) {
@@ -158,9 +195,10 @@ setTimeout(() => btn.innerText = "📋", 800);
 
 function addToFavorites(name) {
 if (favorites.includes(name)) return;
-
 favorites.push(name);
-saveFavorites(); // 💾 сохраняем
+favCount++;
+saveFavorites();
+updateStats();
 renderFavorites();
 }
 
@@ -182,7 +220,6 @@ const text = document.createElement("div");
 text.innerText = name;
 
 const actions = document.createElement("div");
-actions.className = "actions";
 
 const copy = document.createElement("button");
 copy.innerText = "📋";
@@ -201,58 +238,63 @@ container.appendChild(item);
 });
 }
 
+const prefixes = ["Neo","Lux","Mega","Top","Ultra","Smart","Best","Pro","Shop","Market","Brand","Sale","Max","Super","Prime"];
+const suffixes = ["Store","Market","Shop","Brand","Pro","Sale","Plus","Hub","Zone","Point","Line","World","City","Lab","Box"];
+const extras = ["X","Pro","AI","Dev"];
+
+function generateName() {
+let name =
+prefixes[Math.floor(Math.random()*prefixes.length)] +
+suffixes[Math.floor(Math.random()*suffixes.length)];
+
+if (Math.random() < 0.5) {
+name += Math.floor(Math.random()*9999);
+}
+
+if (Math.random() < 0.3) {
+name += extras[Math.floor(Math.random()*extras.length)];
+}
+
+return name;
+}
+
 function generateMultiple() {
+genCount++;
+updateStats();
+
 const container = document.getElementById("generatorContainer");
 container.innerHTML = "";
 
-const items = [];
-
 for (let i = 0; i < 10; i++) {
+const name = generateName();
+
 const item = document.createElement("div");
 item.className = "brand-item";
 
-const name = document.createElement("div");
-name.innerText = "...";
+const text = document.createElement("div");
+text.innerText = name;
 
 const actions = document.createElement("div");
-actions.className = "actions";
 
 const copy = document.createElement("button");
 copy.innerText = "📋";
-copy.disabled = true;
 
 const fav = document.createElement("button");
 fav.innerText = "❤️";
-fav.disabled = true;
 
-copy.onclick = () => copyToClipboard(name.innerText, copy);
-fav.onclick = () => addToFavorites(name.innerText);
+copy.onclick = () => copyToClipboard(name, copy);
+fav.onclick = () => addToFavorites(name);
 
 actions.appendChild(copy);
 actions.appendChild(fav);
 
-item.appendChild(name);
+item.appendChild(text);
 item.appendChild(actions);
 container.appendChild(item);
-
-items.push({name, copy, fav});
+}
 }
 
-const interval = setInterval(() => {
-items.forEach(i => i.name.innerText = generateBrand());
-}, 100);
-
-setTimeout(() => {
-clearInterval(interval);
-items.forEach(i => {
-i.name.innerText = generateBrand();
-i.copy.disabled = false;
-i.fav.disabled = false;
-});
-}, 1000);
-}
-
-// 🚀 при загрузке страницы
+updateStats();
 renderFavorites();
 
 </script>
